@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MZQmm - ဆောက်လုပ်ရေးကုမ္ပဏီ စာရင်းစာအုပ်နှင့် ဗျူဟာစီမံခန့်ခွဲမှုစနစ်</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans Myanmar', 'Pyidaungsu', 'Myanmar Text', 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background-color: #ffffff;
+            }
+            .print-full {
+                box-shadow: none !important;
+                border: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-slate-200">
+            <h3 id="confirm-title" class="text-lg font-bold text-slate-900 mb-2">အတည်ပြုပါ</h3>
+            <p id="confirm-message" class="text-sm text-slate-600 mb-6 leading-relaxed">ဤလုပ်ဆောင်ချက်ကို ပြုလုပ်ရန် သေချာပါသလား။</p>
+            <div class="flex justify-end gap-3">
+                <button type="button" id="confirm-cancel-btn" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">မလုပ်တော့ပါ</button>
+                <button type="button" id="confirm-ok-btn" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-red-600 text-white hover:bg-red-700 transition">သေချာပါသည်</button>
+            </div>
+        </div>
+    </div>
+
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30 no-print">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-900 flex items-center justify-center font-bold text-xl shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold tracking-wide text-white leading-snug">MZQmm • ဆောက်လုပ်ရေးကုမ္ပဏီ စာရင်းစာအုပ်စနစ်</h1>
+                    <p class="text-xs text-slate-400" id="header-env-info">GitHub: MINZAWOOkatha/MZQmm • Firebase: mzqmm-9785b</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" data-action="open-auth-modal" id="header-auth-btn" class="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs transition flex items-center gap-1.5">
+                    <span>👤</span>
+                    <span id="auth-user-label">minzawookatha@gmail.com</span>
+                </button>
+                <button type="button" data-action="open-firebase-modal" class="px-3 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white shadow-xs transition flex items-center gap-1.5">
+                    <span>🔑</span>
+                    <span>Firebase ချိတ်ဆက်မှု</span>
+                </button>
+                <button type="button" data-action="open-sheets-modal" id="header-sheets-btn" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs transition flex items-center gap-1.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <span id="sheets-status-label">Google Sheets ချိတ်ဆက်မှု</span>
+                </button>
+                <button type="button" data-action="load-sample-data" class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 transition">
+                    နမူနာစာရင်းထည့်မည်
+                </button>
+                <button type="button" data-action="export-json" class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-700 hover:bg-slate-600 text-white transition">
+                    Backup
+                </button>
+                <label class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-700 hover:bg-slate-600 text-white transition cursor-pointer">
+                    <span>Restore</span>
+                    <input type="file" id="import-file" accept=".json" class="hidden">
+                </label>
+                <button type="button" data-action="logout-user" id="header-logout-btn" class="px-3 py-2 rounded-xl text-xs font-bold bg-rose-700 hover:bg-rose-600 text-white transition">
+                    ထွက်မည်
+                </button>
+            </div>
+        </div>
+
+        <nav class="bg-slate-800 border-t border-slate-700">
+            <div class="max-w-7xl mx-auto px-2 overflow-x-auto no-scrollbar flex items-center gap-1 py-2" id="nav-tabs"></div>
+        </nav>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 mb-5 flex flex-wrap items-center justify-between gap-3 no-print">
+            <div class="flex items-center gap-2.5 text-xs sm:text-sm text-emerald-900">
+                <span class="bg-emerald-600 text-white font-bold px-2 py-0.5 rounded-lg text-xs">MZQmm Sync</span>
+                <span>ဇယားထဲမှ <strong>မည်သည့်စာရင်းတစ်ကြောင်းကိုမဆို နှိပ်လိုက်ရုံဖြင့်</strong> Google Sheets သို့ တိုက်ရိုက်ရောက်ရှိသွားပါမည်။</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <a id="github-repo-link" href="https://github.com/MINZAWOOkatha/MZQmm" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition">
+                    GitHub Repo ↗
+                </a>
+                <button type="button" data-action="open-saved-sheet" id="quick-open-sheet-btn" class="hidden px-3 py-1.5 rounded-xl bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-100 text-xs font-bold transition">
+                    Google Sheet ဖွင့်ကြည့်မည် ↗
+                </button>
+                <button type="button" data-action="open-sheets-modal" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition">
+                    ချိတ်ဆက်မှု ပြင်ဆင်ရန်
+                </button>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-xs border border-slate-200 p-4 mb-6 flex flex-wrap items-center justify-between gap-4 no-print">
+            <div class="flex items-center gap-2">
+                <span class="text-sm font-semibold text-slate-700">ပရောဂျက်အလိုက် စစ်ထုတ်ကြည့်ရန်:</span>
+                <select id="global-project-filter" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <option value="ALL">ပရောဂျက်အားလုံး (All Projects)</option>
+                </select>
+            </div>
+            <div class="flex items-center gap-3 text-xs text-slate-500">
+                <span id="current-date-display" class="font-medium text-slate-600"></span>
+                <button type="button" data-action="clear-all-data" class="text-red-600 hover:text-red-700 underline font-medium">စာရင်းအားလုံးဖျက်မည်</button>
+            </div>
+        </div>
+
+        <div id="app-content" class="space-y-6"></div>
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500 no-print">
+        MZQmm ဆောက်လုပ်ရေးကုမ္ပဏီ စာရင်းကိုင်နှင့် ဗျူဟာစီမံခန့်ခွဲမှုစနစ် • GitHub Pages &amp; Firebase ချိတ်ဆက်မှု အသင့်ပြင်ဆင်ထားပါသည်။
+    </footer>
+
+    <!-- Firebase & GitHub Modal -->
+    <div id="firebase-config-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 border border-slate-200 my-8">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-3">
+                <h3 class="text-lg font-bold text-slate-900">🔑 Firebase &amp; GitHub ချိတ်ဆက်မှု (MZQmm)</h3>
+                <button type="button" data-action="close-firebase-modal" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">&times;</button>
+            </div>
+            <p class="text-xs text-slate-600 mb-4 leading-relaxed">
+                သင့် <strong>MZQmm</strong> Firebase ပရောဂျက်နှင့် <strong>MINZAWOOkatha/MZQmm</strong> GitHub Repository တို့ ကိုက်ညီအောင် ထည့်သွင်းထားပါသည်။
+            </p>
+            <div class="space-y-3 text-sm">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">apiKey</label>
+                    <input type="text" id="fb-api-key" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">authDomain</label>
+                    <input type="text" id="fb-auth-domain" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">projectId</label>
+                    <input type="text" id="fb-project-id" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">appId</label>
+                    <input type="text" id="fb-app-id" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">GitHub Owner / Repo</label>
+                    <input type="text" id="gh-repo-path" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono">
+                </div>
+                <div class="flex flex-wrap items-center gap-2 pt-3">
+                    <button type="button" data-action="save-firebase-config" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition">သိမ်းဆည်းမည်</button>
+                    <button type="button" data-action="test-firebase-connection" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">Firebase စစ်ဆေးမည်</button>
+                    <button type="button" data-action="reset-firebase-config" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">MZQmm မူရင်းပြန်ထည့်မည်</button>
+                    <button type="button" data-action="close-firebase-modal" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">ပိတ်မည်</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Login Modal -->
+    <div id="auth-login-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+                <h3 class="text-lg font-bold text-slate-900">👤 အကောင့်ဝင်ရောက်ခြင်း (MZQmm)</h3>
+                <button type="button" data-action="close-auth-modal" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">&times;</button>
+            </div>
+            <form id="auth-login-form" class="space-y-4 text-sm">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Gmail လိပ်စာ *</label>
+                    <input type="email" id="login-email" value="minzawookatha@gmail.com" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">စကားဝှက် (Password - အနည်းဆုံး ၆ လုံး) *</label>
+                    <input type="password" id="login-password" required minlength="6" placeholder="••••••" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
+                </div>
+                <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-blue-900 leading-relaxed">
+                    GitHub Pages (<code>https://minzawookatha.github.io/MZQmm/</code>) နှင့် ဖုန်း Chrome နှစ်မျိုးလုံးတွင် Firebase (<code>mzqmm-9785b</code>) နှင့် တိုက်ရိုက်ချိတ်ဆက် အလုပ်လုပ်ပါသည်။
+                </div>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" data-action="close-auth-modal" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs">ပိတ်မည်</button>
+                    <button type="submit" id="login-submit-btn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition">အကောင့်ဝင်မည်</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Google Sheets Settings Modal -->
+    <div id="sheets-settings-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 border border-slate-200 my-8">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+                <div class="flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">📊</span>
+                    <h3 class="text-lg font-bold text-slate-900">Google Sheets တိုက်ရိုက်ချိတ်ဆက်မှု (Settings)</h3>
+                </div>
+                <button type="button" data-action="close-sheets-modal" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">&times;</button>
+            </div>
+            <div class="space-y-4 text-sm">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">၁။ Google Apps Script Web App URL</label>
+                    <input type="url" id="input-gas-url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">၂။ Google Sheet လင့်ခ် (Optional)</label>
+                    <input type="url" id="input-sheet-url" placeholder="https://docs.google.com/spreadsheets/d/..." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                    <button type="button" data-action="save-sheets-settings" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition">ချိတ်ဆက်မှု သိမ်းဆည်းမည်</button>
+                    <a href="https://sheets.new" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs transition">+ Google Sheet အသစ်ဖွင့်မည် ↗</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Paste Modal -->
+    <div id="quick-paste-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 border border-slate-200">
+            <h3 class="text-base font-bold text-slate-900 mb-2">📋 စာရင်းကို Clipboard သို့ ကူးယူပြီးပါပြီ!</h3>
+            <p class="text-xs text-slate-600 mb-3 leading-relaxed">ရွေးချယ်လိုက်သော စာရင်းတစ်ကြောင်းကို Copy ကူးပေးထားပါသည်။</p>
+            <div id="copied-preview-box" class="bg-slate-100 border border-slate-200 rounded-xl p-3 text-xs font-mono text-slate-800 mb-4 overflow-x-auto whitespace-nowrap"></div>
+            <div class="flex flex-col sm:flex-row justify-end gap-2">
+                <button type="button" data-action="close-quick-paste" class="px-4 py-2 rounded-xl text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">ပိတ်မည်</button>
+                <button type="button" data-action="open-sheets-from-paste" class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700">Auto-Sync URL ချိတ်မည်</button>
+                <button type="button" data-action="open-sheet-for-paste" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700">Google Sheets ဖွင့်မည် ↗</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'mzqmm_construction_erp_ledger_v1';
+        const SETTINGS_KEY = 'mzqmm_construction_erp_sheets_v1';
+        const FIREBASE_KEY = 'mzqmm_construction_erp_firebase_v1';
+        const USER_KEY = 'mzqmm_construction_erp_user_v1';
+
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: 'AIzaSyDyTZ6vxNKPp6n63J96PTn4RhRgScQ3MS3H',
+            authDomain: 'mzqmm-9785b.firebaseapp.com',
+            projectId: 'mzqmm-9785b',
+            appId: '1:128620761471:web:2a65a987e1659def5a8a4a',
+            githubRepo: 'MINZAWOOkatha/MZQmm'
+        };
+
+        let firebaseConfig = { ...DEFAULT_FIREBASE_CONFIG };
+        let currentUser = { email: 'minzawookatha@gmail.com', mode: 'MZQmm Ready' };
+        let sheetsSettings = { gasUrl: '', sheetUrl: '' };
+
+        const TABS = [
+            { id: 'dashboard', label: '၁။ ပင်မဒက်ရှ်ဘုတ်' },
+            { id: 'cash', label: '၂။ ငွေသားစာရင်း' },
+            { id: 'bank', label: '၃။ ဘဏ်စာရင်း' },
+            { id: 'material', label: '၄။ ပစ္စည်းအဝယ်စာရင်း' },
+            { id: 'labor', label: '၅။ လုပ်သားခ/အဖွဲ့ခွဲ' },
+            { id: 'recpay', label: '၆။ ရရန် / ပေးရန်' },
+            { id: 'budget', label: '၇။ ခန့်မှန်း / အမှန်' },
+            { id: 'tax', label: '၈။ နိုင်ငံတော်အခွန်' },
+            { id: 'assets', label: '၉။ ကုမ္ပဏီပိုင်ဆိုင်မှု' },
+            { id: 'shareholders', label: '၁၀။ ရှယ်ယာရှင်စာရင်း' },
+            { id: 'overhead', label: '၁၁။ ရုံးသုံး/အထွေထွေ' },
+            { id: 'strategy', label: '၁၂။ ကုမ္ပဏီဗျူဟာ' }
+        ];
+
+        let activeTab = 'dashboard';
+        let appData = {
+            cash: [], bank: [], material: [], labor: [], recpay: [],
+            budget: [], tax: [], assets: [], shareholders: [], overhead: [], strategy: []
+        };
+
+        let memoryFallbackStorage = {};
+        let pendingConfirmCallback = null;
+        let lastCopiedRowText = '';
+
+        function safeGetStorage(key, fallback = null) {
+            try {
+                const val = window.localStorage.getItem(key);
+                return val !== null ? val : fallback;
+            } catch (e) {
+                return Object.prototype.hasOwnProperty.call(memoryFallbackStorage, key) ? memoryFallbackStorage[key] : fallback;
+            }
+        }
+
+        function safeSetStorage(key, value) {
+            memoryFallbackStorage[key] = value;
+            try {
+                window.localStorage.setItem(key, value);
+            } catch (e) {}
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function escapeAttr(str) {
+            return escapeHtml(str);
+        }
+
+        function formatMMK(num) {
+            const n = Number(num) || 0;
+            return n.toLocaleString('en-US') + ' ကျပ်';
+        }
+
+        function formatNum(num) {
+            const n = Number(num) || 0;
+            return n.toLocaleString('en-US');
+        }
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const bgClass = type === 'error' ? 'bg-red-600' : (type === 'info' ? 'bg-blue-600' : 'bg-slate-900');
+            toast.className = `${bgClass} text-white text-xs sm:text-sm px-4 py-3 rounded-xl shadow-lg pointer-events-auto transition-all duration-300`;
+            toast.textContent = msg;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function openConfirmModal(title, message, onOk) {
+            pendingConfirmCallback = onOk;
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            pendingConfirmCallback = null;
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function loadConfigAndData() {
+            try {
+                const savedFb = safeGetStorage(FIREBASE_KEY);
+                if (savedFb) firebaseConfig = { ...DEFAULT_FIREBASE_CONFIG, ...JSON.parse(savedFb) };
+            } catch (e) {}
+
+            try {
+                const savedUser = safeGetStorage(USER_KEY);
+                if (savedUser) {
+                    const parsed = JSON.parse(savedUser);
+                    if (parsed && parsed.email) currentUser = parsed;
+                }
+            } catch (e) {}
+
+            try {
+                const savedSheets = safeGetStorage(SETTINGS_KEY);
+                if (savedSheets) sheetsSettings = { gasUrl: '', sheetUrl: '', ...JSON.parse(savedSheets) };
+            } catch (e) {}
+
+            try {
+                const raw = safeGetStorage(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    Object.keys(appData).forEach((k) => {
+                        if (Array.isArray(parsed[k])) appData[k] = parsed[k];
+                    });
+                }
+            } catch (e) {}
+
+            updateEnvironmentUI();
+        }
+
+        function saveData() {
+            safeSetStorage(STORAGE_KEY, JSON.stringify(appData));
+            refreshProjectFilterOptions();
+        }
+
+        function updateEnvironmentUI() {
+            const envInfo = document.getElementById('header-env-info');
+            if (envInfo) {
+                envInfo.textContent = `GitHub: ${firebaseConfig.githubRepo || 'MINZAWOOkatha/MZQmm'} • Firebase: ${firebaseConfig.projectId || 'mzqmm-9785b'}`;
+            }
+
+            const ghLink = document.getElementById('github-repo-link');
+            if (ghLink) {
+                const repoPath = (firebaseConfig.githubRepo || 'MINZAWOOkatha/MZQmm').replace(/^\/+|\/+$/g, '');
+                ghLink.href = `https://github.com/${repoPath}`;
+            }
+
+            const authLabel = document.getElementById('auth-user-label');
+            const logoutBtn = document.getElementById('header-logout-btn');
+            if (currentUser && currentUser.email) {
+                if (authLabel) authLabel.textContent = currentUser.email;
+                if (logoutBtn) logoutBtn.classList.remove('hidden');
+            } else {
+                if (authLabel) authLabel.textContent = 'အကောင့်ဝင်ရန်';
+                if (logoutBtn) logoutBtn.classList.add('hidden');
+            }
+
+            const sheetsLabel = document.getElementById('sheets-status-label');
+            const quickSheetBtn = document.getElementById('quick-open-sheet-btn');
+            if (sheetsSettings.gasUrl) {
+                if (sheetsLabel) sheetsLabel.textContent = 'Google Sheets (Auto-Sync ချိတ်ပြီး)';
+            } else {
+                if (sheetsLabel) sheetsLabel.textContent = 'Google Sheets ချိတ်ဆက်မှု';
+            }
+
+            if (quickSheetBtn) {
+                if (sheetsSettings.sheetUrl) quickSheetBtn.classList.remove('hidden');
+                else quickSheetBtn.classList.add('hidden');
+            }
+        }
+
+        function renderNavTabs() {
+            const nav = document.getElementById('nav-tabs');
+            if (!nav) return;
+            nav.innerHTML = TABS.map((t) => {
+                const isActive = t.id === activeTab;
+                const cls = isActive
+                    ? 'bg-amber-500 text-slate-950 font-bold shadow-xs'
+                    : 'text-slate-300 hover:bg-slate-700 hover:text-white font-medium';
+                return `<button type="button" data-action="switch-tab" data-tab="${escapeAttr(t.id)}" class="px-3.5 py-2 rounded-xl text-xs whitespace-nowrap transition ${cls}">${escapeHtml(t.label)}</button>`;
+            }).join('');
+        }
+
+        function getAllProjects() {
+            const set = new Set(['ပရောဂျက် ၁ - နေပြည်တော် အိမ်ရာ', 'ပရောဂျက် ၂ - မန္တလေး ကွန်ဒို', 'ပရောဂျက် ၃ - ကသာ အဆောက်အအုံ']);
+            Object.values(appData).forEach((arr) => {
+                if (Array.isArray(arr)) {
+                    arr.forEach((item) => {
+                        if (item && item.project) set.add(String(item.project).trim());
+                    });
+                }
+            });
+            return Array.from(set).filter(Boolean);
+        }
+
+        function refreshProjectFilterOptions() {
+            const select = document.getElementById('global-project-filter');
+            if (!select) return;
+            const currentVal = select.value || 'ALL';
+            const projects = getAllProjects();
+            select.innerHTML = `<option value="ALL">ပရောဂျက်အားလုံး (All Projects)</option>` +
+                projects.map((p) => `<option value="${escapeAttr(p)}">${escapeHtml(p)}</option>`).join('');
+            if (Array.from(select.options).some((o) => o.value === currentVal)) {
+                select.value = currentVal;
+            } else {
+                select.value = 'ALL';
+            }
+        }
+
+        function getFilteredList(category) {
+            const filterVal = document.getElementById('global-project-filter')?.value || 'ALL';
+            const list = Array.isArray(appData[category]) ? appData[category] : [];
+            if (filterVal === 'ALL') return list;
+            return list.filter((item) => item.project === filterVal);
+        }
+
+        function getSelectedFilterProject() {
+            const filterVal = document.getElementById('global-project-filter')?.value || 'ALL';
+            if (filterVal !== 'ALL') return filterVal;
+            return 'ပရောဂျက် ၁ - နေပြည်တော် အိမ်ရာ';
+        }
+
+        function computeTotals() {
+            const cashList = getFilteredList('cash');
+            const bankList = getFilteredList('bank');
+            const matList = getFilteredList('material');
+            const laborList = getFilteredList('labor');
+            const recpayList = getFilteredList('recpay');
+            const taxList = getFilteredList('tax');
+            const assetList = getFilteredList('assets');
+            const overheadList = getFilteredList('overhead');
+
+            const cashIn = cashList.filter((i) => i.type === 'in').reduce((s, i) => s + (Number(i.amount) || 0), 0);
+            const cashOut = cashList.filter((i) => i.type === 'out').reduce((s, i) => s + (Number(i.amount) || 0), 0);
+            const cashBalance = cashIn - cashOut;
+
+            const bankIn = bankList.filter((i) => i.type === 'in').reduce((s, i) => s + (Number(i.amount) || 0), 0);
+            const bankOut = bankList.filter((i) => i.type === 'out').reduce((s, i) => s + (Number(i.amount) || 0), 0);
+            const bankBalance = bankIn - bankOut;
+
+            const materialTotal = matList.reduce((s, i) => s + (Number(i.total) || ((Number(i.qty) || 0) * (Number(i.rate) || 0))), 0);
+            const laborTotal = laborList.reduce((s, i) => s + (Number(i.netAmount) || 0), 0);
+            const overheadTotal = overheadList.reduce((s, i) => s + (Number(i.amount) || 0), 0);
+            const taxTotal = taxList.reduce((s, i) => s + (Number(i.amount) || 0), 0);
+            const assetsTotal = assetList.reduce((s, i) => s + (Number(i.value) || 0), 0);
+
+            const receivable = recpayList.filter((i) => i.partyType === 'receivable').reduce((s, i) => s + (Number(i.balance) || 0), 0);
+            const payable = recpayList.filter((i) => i.partyType === 'payable').reduce((s, i) => s + (Number(i.balance) || 0), 0);
+
+            const totalIncome = cashIn + bankIn;
+            const totalExpense = cashOut + bankOut + materialTotal + laborTotal + overheadTotal + taxTotal;
+            const netProfit = totalIncome - totalExpense;
+
+            return {
+                cashIn, cashOut, cashBalance,
+                bankIn, bankOut, bankBalance,
+                materialTotal, laborTotal, overheadTotal, taxTotal, assetsTotal,
+                receivable, payable, totalIncome, totalExpense, netProfit
+            };
+        }
+
+        function renderProjectOptionsHtml(selectedVal = '') {
+            const projects = getAllProjects();
+            return projects.map((p) => `<option value="${escapeAttr(p)}" ${p === selectedVal ? 'selected' : ''}>${escapeHtml(p)}</option>`).join('');
+        }
+
+        function renderRowActionButtons(category, id) {
+            return `
+                <div class="flex items-center gap-1.5">
+                    <button type="button" data-action="sync-row" data-category="${escapeAttr(category)}" data-id="${escapeAttr(id)}" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition">Sheet</button>
+                    <button type="button" data-action="delete-row" data-category="${escapeAttr(category)}" data-id="${escapeAttr(id)}" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-semibold transition">ဖျက်</button>
+                </div>
+            `;
+        }
+
+        function renderDashboard() {
+            const t = computeTotals();
+            const defaultProj = getSelectedFilterProject();
+            return `
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+                        <p class="text-xs font-semibold text-slate-500 mb-1">လက်ကျန် ငွေသား (Cash on Hand)</p>
+                        <p class="text-xl font-bold text-emerald-700">${formatMMK(t.cashBalance)}</p>
+                        <p class="text-xs text-slate-400 mt-1">အဝင် ${formatNum(t.cashIn)} • အထွက် ${formatNum(t.cashOut)}</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+                        <p class="text-xs font-semibold text-slate-500 mb-1">လက်ကျန် ဘဏ်စာရင်း (Bank Balance)</p>
+                        <p class="text-xl font-bold text-blue-700">${formatMMK(t.bankBalance)}</p>
+                        <p class="text-xs text-slate-400 mt-1">အဝင် ${formatNum(t.bankIn)} • အထွက် ${formatNum(t.bankOut)}</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+                        <p class="text-xs font-semibold text-slate-500 mb-1">ပစ္စည်း + လုပ်သားခ စုစုပေါင်း</p>
+                        <p class="text-xl font-bold text-amber-700">${formatMMK(t.materialTotal + t.laborTotal)}</p>
+                        <p class="text-xs text-slate-400 mt-1">ပစ္စည်း ${formatNum(t.materialTotal)} • လုပ်သား ${formatNum(t.laborTotal)}</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+                        <p class="text-xs font-semibold text-slate-500 mb-1">ခန့်မှန်း အသားတင် အမြတ်/ရှုံး</p>
+                        <p class="text-xl font-bold ${t.netProfit >= 0 ? 'text-indigo-700' : 'text-red-600'}">${formatMMK(t.netProfit)}</p>
+                        <p class="text-xs text-slate-400 mt-1">ရရန် ${formatNum(t.receivable)} • ပေးရန် ${formatNum(t.payable)}</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
+                    <h2 class="text-base font-bold text-slate-900 mb-3">⚡ အမြန်စာရင်းထည့်သွင်းရန် (Quick Entry)</h2>
+                    <form id="quick-cash-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-sm">
+                        <input type="date" name="date" value="${new Date().toISOString().slice(0, 10)}" required class="rounded-xl border border-slate-300 px-3 py-2">
+                        <select name="project" class="rounded-xl border border-slate-300 px-3 py-2">
+                            ${renderProjectOptionsHtml(defaultProj)}
+                            <option value="ပရောဂျက်အသစ်">ပရောဂျက်အသစ်</option>
+                        </select>
+                        <select name="type" class="rounded-xl border border-slate-300 px-3 py-2">
+                            <option value="in">ငွေဝင် (+)</option>
+                            <option value="out">ငွေထွက် (-)</option>
+                        </select>
+                        <input type="number" name="amount" min="0" step="any" placeholder="ငွေပမာဏ (ကျပ်)" required class="rounded-xl border border-slate-300 px-3 py-2">
+                        <div class="flex gap-2">
+                            <input type="text" name="desc" placeholder="အကြောင်းအရာ" required class="flex-1 rounded-xl border border-slate-300 px-3 py-2">
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs whitespace-nowrap transition">ထည့်မည်</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
+                    <h2 class="text-base font-bold text-slate-900 mb-3">📑 ကဏ္ဍအလိုက် စာရင်းစာအုပ်များသို့ သွားရန်</h2>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+                        ${TABS.filter((tb) => tb.id !== 'dashboard').map((tb) => `
+                            <button type="button" data-action="switch-tab" data-tab="${escapeAttr(tb.id)}" class="text-left px-4 py-3 rounded-xl bg-slate-50 hover:bg-amber-50 border border-slate-200 hover:border-amber-300 text-xs sm:text-sm font-semibold text-slate-800 transition">
+                                ${escapeHtml(tb.label)}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderCashTab() {
+            const list = getFilteredList('cash');
+            const defaultProj = getSelectedFilterProject();
+            return `
+                <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
+                    <h2 class="text-lg font-bold text-slate-900 mb-4">၂။ ငွေသားစာရင်း (Cash Book)</h2>
+                    <form id="cash-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-sm">
+                        <input type="date" name="date" value="${new Date().toISOString().slice(0, 10)}" required class="rounded-xl border border-slate-300 px-3 py-2">
+                        <input type="text" name="project" value="${escapeAttr(defaultProj)}" placeholder="ပရောဂျက်အမည်" required class="rounded-xl border border-slate-300 px-3 py-2">
+                        <select name="type" class="rounded-xl border border-slate-300 px-3 py-2">
+                            <option value="in">ငွေဝင် (+)</option>
+                            <option value="out">ငွေထွက် (-)</option>
+                        </select>
+                        <input type="number" name="amount" min="0" step="any" placeholder="ပမာဏ (ကျပ်)" required class="rounded-xl border border-slate-300 px-3 py-2">
+                        <input type="text" name="desc" placeholder="အကြောင်းအရာ" required class="rounded-xl border border-slate-300 px-3 py-2">
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">+ စာရင်းထည့်မည်</button>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-50 border-b border-slate-200 text-xs text-slate-600">
+                                <tr>
+                                    <th class="px-4 py-3">ရက်စွဲ</th>
+                                    <th class="px-4 py-3">ပရောဂျက်</th>
+                                    <th class="px-4 py-3">အမျိုးအစား</th>
+                                    <th class="px-4 py-3">အကြောင်းအရာ</th>
+                                    <th class="px-4 py-3 text-right">ပမာဏ</th>
+                                    <th class="px-4 py-3">လုပ်ဆောင်ချက်</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${list.length === 0 ? `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">စာရင်းမရှိသေးပါ။ အပေါ်ရှိ Form မှ ထည့်သွင်းပါ။</td></tr>` :
+                                list.map((r) => `
+                                    <tr class="hover:bg-slate-50">
+                                        <td class="px-4 py-3 whitespace-nowrap">${escapeHtml(r.date)}</td>
+                                        <td class="px-4 py-3">${escapeHtml(r.project)}</td>
+                                        <td class="px-4 py-3">${r.type === 'in' ? '<span class="text-emerald-700 font-bold">ငွေဝင် (+)</span>' : '<span class="text-rose-700 font-bold">ငွေထွက် (-)</span>'}</td>
+                                        <td class="px-4 py-3">${escapeHtml(r.desc)}</td>
+                                        <td class="px-4 py-3 text-right font-bold whitespace-nowrap">${formatMMK(r.amount)}</td>
+                                        <td class="px-4 py-3 whitespace-nowrap">${renderRowActionButtons('cash', r.id)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderBankTab() {
+            const list = getFilteredList('bank');
+            const defaultProj = getSelectedFilterProject();
+            return `
+                <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
+                    <h2 class="text-lg font-bold text-slate-900 mb-4">၃။ ဘဏ်စာရင်း (Bank Book)</h2>
+                    <form id="bank-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-sm">
+                        <input type="date" name="date" value="${new Date().toISOString().slice(0, 10)}" required class="rounded-xl border border-slate-300 px-3 py-2">
+                        <input type="text" name="project" value="${escapeAttr(defaultProj)}" placeholder="ပရောဂျက်" required class="rounded-xl border border-slate-300 px-3 py-2">
+                        <input type="text" name="bankName" placeholder="ဘဏ် / KBZPay" required class="rounded-xl border border-slate-300 px-3 py-2">
+                        <select name="type" class="rounded-xl border border-slate-300 px-3 py-2">
+                            <option value="in">ငွေဝင် (+)</option>
+                            <option value="out">ငွေထွက် (-)</option>
+                        </select>
+                        <input type="number" name="amount" min="0" step="any" placeholder="ပမာဏ (ကျပ်)" required class="rounded-xl border border-slate-300 px-3 py-2">
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition">+ ထည့်မည်</button>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-50 border-b border-slate-200 text-xs text-slate-600">
+                                <tr>
+                                    <th class="px-4 py-3">ရက်စွဲ</th>
+                                    <th class="px-4 py-3">ပရောဂျက်</th>
+                                    <th class="px-4 py-3">ဘဏ်</th>
+                                    <th class="px-4 py-3">အမျိုးအစား</th>
+                                    <th class="px-4 py-3 text-right">ပမာဏ</th>
+                                    <th class="px-4 py-3">လုပ်ဆောင်ချက်</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${list.length === 0 ? `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">ဘဏ်စာရင်း မရှိသေးပါ။</td></tr>` :
+                                list.map((r) => `
+                                    <tr class="hover:bg-slate-50">
+                                        <td class="px-4 py-3 whitespace-nowrap">${escapeHtml(r.date)}</td>
+                                        <td class="px-4 py-3">${escapeHtml(r.project)}</td>
+                                        <td class="px-4 py-3">${escapeHtml(r.bankName)}</td>
+                                        <td class="px-4 py-3">${r.type === 'in' ? '<span class="text-emerald-700 font-bold">ငွေဝင် (+)</span>' : '<span class="text-rose-700 font-bold">ငွေထွက် (-)</span>'}</td>
+                                        <td class="px-4 py-3 text-right font-bold whitespace-nowrap">${formatMMK(r.amount)}</td>
+                                        <td class="px-4 py-3 whitespace-nowrap">${renderRowActionButtons('bank', r.id)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderMaterialTab() {
+            const list = getFilteredList('material');
+            const defaultProj = getSelectedFilterProject();
+            return `
+                <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
+                    <h2 class="text-lg font-bold text-slate-900 mb-4">၄။ ပစ္စည်းအဝယ်စာရင်း (Materials)</h2>
+                    <form id="material-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-sm">
+                        <input type="date" name="date" value="${new Date().toISOString().slice(0, 10)}" required class="rounded-xl border border-slate-300 px-3 py-2">
+                        <input type="text" name="project" value="${escapeAttr(defaultProj)}" placeholder="ပရောဂျက်" required class="rounded-xl border border-slate-300 px-3 py-2">
+                        <input type="text" name="itemName" placeholder="ပစ္စည်းအမည် (ဘိလပ်မြေ၊ သံချောင်း)" required class="rounded-xl border border-slate-300 px-3 py-2">
+                        <input type="number" name="qty" min="0" step="any" placeholder="အရေအတွက်" required class="rounded-xl border border-slate-300 px-3 py-2">
+                        <input type="number" name="rate" min="0" step="any" placeholder="နှုန်း (ကျပ်)" required class="rounded-xl border border-slate-300 px-3 py-2">
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs transition">+ ထည့်မည်</button>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-50 border-b border-slate-200 text-xs text-slate-600">
+                                <tr>
+                                    <th class="px-4 py-3">ရက်စွဲ</th>
+                                    <th class="px-4 py-3">ပရောဂျက်</th>
+                                    <th class="px-4 py-3">ပစ္စည်းအမည်</th>
+                                    <th class="px-4 py-3 text-right">အရေအတွက်</th>
+                                    <th class="px-4 py-3 text-right">စုစုပေါင်း</th>
+                                    <th class="px-4 py-3">လုပ်ဆောင်ချက်</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${list.length === 0 ? `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">ပစ္စည်းစာရင်း မရှိသေးပါ။</td></tr>` :
+                                list.map((r) => `
+                                    <tr class="hover:bg-slate-50">
+                                        <td class="px-4 py-3 whitespace-nowrap">${escapeHtml(r.date)}</td>
+                                        <td class="px-4 py-3">${escapeHtml(r.project)}</td>
+                                        <td class="px-4 py-3">${escapeHtml(r.itemName)}</td>
+                                        <td class="px-4 py-3 text-right">${formatNum(r.qty)}</td>
+                                        <td class="px-4 py-3 text-right font-bold whitespace-nowrap">${formatMMK(r.total)}</td>
+                                        <td class="px-4 py-3 whitespace-nowrap">${renderRowActionButtons('material', r.id)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderLaborTab() {
+            const list = getFilteredList('labor');
+            const defaultProj = getSelectedFilterProject();
+            return `
+                <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
+                    <h2 class="text-lg font-bold text-slate-900 mb-4">၅။ လုပ်သားခ / အဖွဲ့ခွဲစာရင်း (Labor &amp; Teams)</h2>
+                    <form id="labor-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-sm">
+                        <input type="date" name="date" value="${new Date().toISOString().slice(0, 10)}" required class="rounded-xl border border-slate-300 px-3 py-2">
+                        <input type="text" name="project" value="${escapeAttr(defaultProj)}" placeholder="ပရောဂျက်" required class="rounded-xl border border-slate-300 px-3 py-2">
+                        <input type="text" name="teamName" placeholder="အဖွဲ့ (လက်သမား / ပန်းရံ / ဆေး)" required class="rounded-xl border border-slate-300 px-3 py-2">
+                        <input type="number" name="workers" min="1" step="1" placeholder="လုပ်သားဦးရေ" required class="rounded-xl border border-slate-300 px-3 py-2">
+                        <input type="number" name="netAmount" min="0" step="any" placeholder="ပေးချေငွေ (ကျပ်)" required class="rounded-xl border border-slate-300 px-3 py-2">
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition">+ ထည့်မည်</button>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-50 border-b border-slate-200 text-xs text-slate-600">
+                                <tr>
+                                    <th class="px-4 py-3">ရက်စွဲ</th>
+                                    <th class="px-4 py-3">ပရောဂျက်</th>
+                                    <th class="px-4 py-3">အဖွဲ့</th>
+                                    <th class="px-4 py-3 text-right">လုပ်သားဦးရေ</th>
+                                    <th class="px-4 py-3 text-right">ပေးချေငွေ</th>
+                                    <th class="px-4 py-3">လုပ်ဆောင်ချက်</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${list.length === 0 ? `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">လုပ်သားခ စာရင်း မရှိသေးပါ။</td></tr>` :
+                                list.map((r) => `
+                                    <tr class="hover:bg-slate-50">
+                                        <td class="px-4 py-3 whitespace-nowrap">${escapeHtml(r.date)}</td>
+                                        <td class="px-4 py-3">${escapeHtml(r.project)}</td>
+                                        <td class="px-4 py-3">${escapeHtml(r.teamName)}</td>
+                                        <td class="px-4 py-3 text-right">${formatNum(r.workers)}</td>
+                                        <td class="px-4 py-3 text-right font-bold whitespace-nowrap">${formatMMK(r.netAmount)}</td>
+                                        <td class="px-4 py-3 whitespace-nowrap">${renderRowActionButtons('labor', r.id)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderGenericSimpleTab(category, title, placeholderText) {
+            const list = getFilteredList(category);
+            const defaultProj = getSelectedFilterProject();
+            return `
+                <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
+                    <h2 class="text-lg font-bold text-slate-900 mb-4">${escapeHtml(title)}</h2>
+                    <form data-simple-form="${escapeAttr(category)}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-sm">
+                        <input type="date" name="date" value="${new Date().toISOString().slice(0, 10)}" required class="rounded-xl border border-slate-300 px-3 py-2">
+                        <input type="text" name="project" value="${escapeAttr(defaultProj)}" placeholder="ပရောဂျက်" required class="rounded-xl border border-slate-300 px-3 py-2">
+                        <input type="text" name="desc" placeholder="${escapeAttr(placeholderText)}" required class="rounded-xl border border-slate-300 px-3 py-2">
+                        <input type="number" name="amount" min="0" step="any" placeholder="ပမာဏ (ကျပ်)" required class="rounded-xl border border-slate-300 px-3 py-2">
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition">+ စာရင်းထည့်မည်</button>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-50 border-b border-slate-200 text-xs text-slate-600">
+                                <tr>
+                                    <th class="px-4 py-3">ရက်စွဲ</th>
+                                    <th class="px-4 py-3">ပရောဂျက်</th>
+                                    <th class="px-4 py-3">အကြောင်းအရာ</th>
+                                    <th class="px-4 py-3 text-right">ပမာဏ</th>
+                                    <th class="px-4 py-3">လုပ်ဆောင်ချက်</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${list.length === 0 ? `<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">စာရင်းမရှိသေးပါ။</td></tr>` :
+                                list.map((r) => `
+                                    <tr class="hover:bg-slate-50">
+                                        <td class="px-4 py-3 whitespace-nowrap">${escapeHtml(r.date)}</td>
+                                        <td class="px-4 py-3">${escapeHtml(r.project)}</td>
+                                        <td class="px-4 py-3">${escapeHtml(r.desc)}</td>
+                                        <td class="px-4 py-3 text-right font-bold whitespace-nowrap">${formatMMK(r.amount)}</td>
+                                        <td class="px-4 py-3 whitespace-nowrap">${renderRowActionButtons(category, r.id)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderActiveTab() {
+            renderNavTabs();
+            const content = document.getElementById('app-content');
+            if (!content) return;
+
+            switch (activeTab) {
+                case 'dashboard':
+                    content.innerHTML = renderDashboard();
+                    break;
+                case 'cash':
+                    content.innerHTML = renderCashTab();
+                    break;
+                case 'bank':
+                    content.innerHTML = renderBankTab();
+                    break;
+                case 'material':
+                    content.innerHTML = renderMaterialTab();
+                    break;
+                case 'labor':
+                    content.innerHTML = renderLaborTab();
+                    break;
+                case 'recpay':
+                    content.innerHTML = renderGenericSimpleTab('recpay', '၆။ ရရန် / ပေးရန် စာရင်း (Receivables & Payables)', 'ဖောက်သည် / ကန်ထရိုက်တာ အကြောင်းအရာ');
+                    break;
+                case 'budget':
+                    content.innerHTML = renderGenericSimpleTab('budget', '၇။ ခန့်မှန်းခြေ / အမှန်ကုန်ကျစရိတ် (Budget vs Actual)', 'ခန့်မှန်း / အမှန် အကြောင်းအရာ');
+                    break;
+                case 'tax':
+                    content.innerHTML = renderGenericSimpleTab('tax', '၈။ နိုင်ငံတော်အခွန်စာရင်း (Taxes)', 'ဝင်ငွေခွန် / ကုန်သွယ်ခွန် / အခွန်အမျိုးအစား');
+                    break;
+                case 'assets':
+                    content.innerHTML = renderGenericSimpleTab('assets', '၉။ ကုမ္ပဏီပိုင်ဆိုင်မှုစာရင်း (Company Assets)', 'ယာဉ် / စက်ပစ္စည်း / ပိုင်ဆိုင်မှု');
+                    break;
+                case 'shareholders':
+                    content.innerHTML = renderGenericSimpleTab('shareholders', '၁၀။ ရှယ်ယာရှင်စာရင်း (Shareholders)', 'ရှယ်ယာရှင် အမည်နှင့် ထည့်ဝင်ငွေ');
+                    break;
+                case 'overhead':
+                    content.innerHTML = renderGenericSimpleTab('overhead', '၁၁။ ရုံးသုံး / အထွေထွေစရိတ် (Overhead)', 'ရုံးခန်း / အထွေထွေ ကုန်ကျစရိတ်');
+                    break;
+                case 'strategy':
+                    content.innerHTML = renderGenericSimpleTab('strategy', '၁၂။ ကုမ္ပဏီဗျူဟာနှင့် အစီအစဉ်များ (Strategy)', 'ဗျူဟာ / စီမံကိန်း မှတ်တမ်း');
+                    break;
+                default:
+                    content.innerHTML = renderDashboard();
+            }
+        }
+
+        function loadSampleData() {
+            const today = new Date().toISOString().slice(0, 10);
+            appData.cash = [
+                { id: 'c1', date: today, project: 'ပရောဂျက် ၁ - နေပြည်တော် အိမ်ရာ', type: 'in', amount: 15000000, desc: 'ကနဦးလုပ်ငန်းအပ်ငွေ' },
+                { id: 'c2', date: today, project: 'ပရောဂျက် ၁ - နေပြည်တော် အိမ်ရာ', type: 'out', amount: 2500000, desc: 'ဆိုက်တွင်းလက်ငင်းအသုံးစရိတ်' }
+            ];
+            appData.bank = [
+                { id: 'b1', date: today, project: 'ပရောဂျက် ၂ - မန္တလေး ကွန်ဒို', bankName: 'KBZ Bank', type: 'in', amount: 30000000, desc: 'ပထမအရစ် လွှဲငွေ' }
+            ];
+            appData.material = [
+                { id: 'm1', date: today, project: 'ပရောဂျက် ၁ - နေပြည်တော် အိမ်ရာ', itemName: 'ဘိလပ်မြေ (အိတ်)', qty: 200, rate: 24000, total: 4800000 }
+            ];
+            appData.labor = [
+                { id: 'l1', date: today, project: 'ပရောဂျက် ၁ - နေပြည်တော် အိမ်ရာ', teamName: 'လက်သမား အဖွဲ့', workers: 8, netAmount: 1600000 }
+            ];
+            saveData();
+            renderActiveTab();
+            showToast('MZQmm နမူနာစာရင်းများ ထည့်သွင်းပြီးပါပြီ။');
+        }
+
+        function syncRowToSheets(category, id) {
+            const arr = appData[category] || [];
+            const row = arr.find((item) => String(item.id) === String(id));
+            if (!row) return;
+            const summary = `${category} | ${row.date || ''} | ${row.project || ''} | ${row.desc || row.itemName || row.teamName || row.bankName || ''} | ${row.amount ?? row.total ?? row.netAmount ?? 0}`;
+            lastCopiedRowText = summary;
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(summary).catch(() => {});
+            }
+
+            if (sheetsSettings.gasUrl) {
+                fetch(sheetsSettings.gasUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ category, row })
+                }).then(() => {
+                    showToast('Google Sheets သို့ ပို့လိုက်ပါပြီ။');
+                }).catch(() => {
+                    showToast('Clipboard သို့ ကူးယူထားပါသည်။', 'info');
+                });
+            } else {
+                document.getElementById('copied-preview-box').textContent = summary;
+                const modal = document.getElementById('quick-paste-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function deleteRow(category, id) {
+            openConfirmModal('စာရင်းဖျက်ရန်', 'ဤစာရင်းတစ်ကြောင်းကို ဖျက်ရန် သေချာပါသလား။', () => {
+                appData[category] = (appData[category] || []).filter((item) => String(item.id) !== String(id));
+                saveData();
+                renderActiveTab();
+                showToast('စာရင်းကို ဖျက်ပြီးပါပြီ။');
+            });
+        }
+
+        function handleAction(action, el) {
+            switch (action) {
+                case 'switch-tab': {
+                    const tab = el.getAttribute('data-tab');
+                    if (tab) {
+                        activeTab = tab;
+                        renderActiveTab();
+                    }
+                    break;
+                }
+                case 'open-auth-modal': {
+                    const m = document.getElementById('auth-login-modal');
+                    m.classList.remove('hidden');
+                    m.classList.add('flex');
+                    break;
+                }
+                case 'close-auth-modal': {
+                    const m = document.getElementById('auth-login-modal');
+                    m.classList.add('hidden');
+                    m.classList.remove('flex');
+                    break;
+                }
+                case 'logout-user': {
+                    currentUser = { email: '', mode: 'Logged Out' };
+                    safeSetStorage(USER_KEY, JSON.stringify(currentUser));
+                    updateEnvironmentUI();
+                    showToast('အကောင့်မှ ထွက်လိုက်ပါပြီ။', 'info');
+                    break;
+                }
+                case 'open-firebase-modal': {
+                    document.getElementById('fb-api-key').value = firebaseConfig.apiKey || '';
+                    document.getElementById('fb-auth-domain').value = firebaseConfig.authDomain || '';
+                    document.getElementById('fb-project-id').value = firebaseConfig.projectId || '';
+                    document.getElementById('fb-app-id').value = firebaseConfig.appId || '';
+                    document.getElementById('gh-repo-path').value = firebaseConfig.githubRepo || '';
+                    const m = document.getElementById('firebase-config-modal');
+                    m.classList.remove('hidden');
+                    m.classList.add('flex');
+                    break;
+                }
+                case 'close-firebase-modal': {
+                    const m = document.getElementById('firebase-config-modal');
+                    m.classList.add('hidden');
+                    m.classList.remove('flex');
+                    break;
+                }
+                case 'save-firebase-config': {
+                    firebaseConfig = {
+                        apiKey: document.getElementById('fb-api-key').value.trim(),
+                        authDomain: document.getElementById('fb-auth-domain').value.trim(),
+                        projectId: document.getElementById('fb-project-id').value.trim(),
+                        appId: document.getElementById('fb-app-id').value.trim(),
+                        githubRepo: document.getElementById('gh-repo-path').value.trim() || 'MINZAWOOkatha/MZQmm'
+                    };
+                    safeSetStorage(FIREBASE_KEY, JSON.stringify(firebaseConfig));
+                    updateEnvironmentUI();
+                    showToast('Firebase & GitHub ချိတ်ဆက်မှု သိမ်းဆည်းပြီးပါပြီ။');
+                    break;
+                }
+                case 'reset-firebase-config': {
+                    firebaseConfig = { ...DEFAULT_FIREBASE_CONFIG };
+                    safeSetStorage(FIREBASE_KEY, JSON.stringify(firebaseConfig));
+                    document.getElementById('fb-api-key').value = firebaseConfig.apiKey;
+                    document.getElementById('fb-auth-domain').value = firebaseConfig.authDomain;
+                    document.getElementById('fb-project-id').value = firebaseConfig.projectId;
+                    document.getElementById('fb-app-id').value = firebaseConfig.appId;
+                    document.getElementById('gh-repo-path').value = firebaseConfig.githubRepo;
+                    updateEnvironmentUI();
+                    showToast('MZQmm မူရင်း Config ပြန်ထည့်ပြီးပါပြီ။');
+                    break;
+                }
+                case 'test-firebase-connection': {
+                    showToast(`Firebase (${firebaseConfig.projectId || 'mzqmm-9785b'}) Config မှန်ကန်ပါသည်။`, 'info');
+                    break;
+                }
+                case 'open-sheets-modal': {
+                    document.getElementById('input-gas-url').value = sheetsSettings.gasUrl || '';
+                    document.getElementById('input-sheet-url').value = sheetsSettings.sheetUrl || '';
+                    const m = document.getElementById('sheets-settings-modal');
+                    m.classList.remove('hidden');
+                    m.classList.add('flex');
+                    break;
+                }
+                case 'close-sheets-modal': {
+                    const m = document.getElementById('sheets-settings-modal');
+                    m.classList.add('hidden');
+                    m.classList.remove('flex');
+                    break;
+                }
+                case 'save-sheets-settings': {
+                    sheetsSettings = {
+                        gasUrl: document.getElementById('input-gas-url').value.trim(),
+                        sheetUrl: document.getElementById('input-sheet-url').value.trim()
+                    };
+                    safeSetStorage(SETTINGS_KEY, JSON.stringify(sheetsSettings));
+                    updateEnvironmentUI();
+                    const m = document.getElementById('sheets-settings-modal');
+                    m.classList.add('hidden');
+                    m.classList.remove('flex');
+                    showToast('Google Sheets ချိတ်ဆက်မှု သိမ်းဆည်းပြီးပါပြီ။');
+                    break;
+                }
+                case 'open-saved-sheet': {
+                    if (sheetsSettings.sheetUrl) {
+                        window.open(sheetsSettings.sheetUrl, '_blank', 'noopener,noreferrer');
+                    }
+                    break;
+                }
+                case 'close-quick-paste': {
+                    const m = document.getElementById('quick-paste-modal');
+                    m.classList.add('hidden');
+                    m.classList.remove('flex');
+                    break;
+                }
+                case 'open-sheets-from-paste': {
+                    const pm = document.getElementById('quick-paste-modal');
+                    pm.classList.add('hidden');
+                    pm.classList.remove('flex');
+                    handleAction('open-sheets-modal', el);
+                    break;
+                }
+                case 'open-sheet-for-paste': {
+                    const target = sheetsSettings.sheetUrl || 'https://sheets.new';
+                    window.open(target, '_blank', 'noopener,noreferrer');
+                    break;
+                }
+                case 'load-sample-data': {
+                    loadSampleData();
+                    break;
+                }
+                case 'export-json': {
+                    const blob = new Blob([JSON.stringify({ appData, sheetsSettings, firebaseConfig }, null, 2)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `mzqmm-backup-${new Date().toISOString().slice(0, 10)}.json`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    showToast('Backup ဖိုင် ထုတ်ယူပြီးပါပြီ။');
+                    break;
+                }
+                case 'clear-all-data': {
+                    openConfirmModal('စာရင်းအားလုံး ဖျက်ရန်', 'စာရင်းဒေတာအားလုံးကို ရှင်းလင်းရန် သေချာပါသလား။', () => {
+                        appData = {
+                            cash: [], bank: [], material: [], labor: [], recpay: [],
+                            budget: [], tax: [], assets: [], shareholders: [], overhead: [], strategy: []
+                        };
+                        saveData();
+                        renderActiveTab();
+                        showToast('စာရင်းအားလုံး ရှင်းလင်းပြီးပါပြီ။');
+                    });
+                    break;
+                }
+                case 'sync-row': {
+                    syncRowToSheets(el.getAttribute('data-category'), el.getAttribute('data-id'));
+                    break;
+                }
+                case 'delete-row': {
+                    deleteRow(el.getAttribute('data-category'), el.getAttribute('data-id'));
+                    break;
+                }
+            }
+        }
+
+        function bindGlobalEvents() {
+            document.addEventListener('click', (e) => {
+                const target = e.target.closest('[data-action]');
+                if (!target) return;
+                const action = target.getAttribute('data-action');
+                if (action) handleAction(action, target);
+            });
+
+            document.getElementById('confirm-cancel-btn')?.addEventListener('click', closeConfirmModal);
+            document.getElementById('confirm-ok-btn')?.addEventListener('click', () => {
+                const cb = pendingConfirmCallback;
+                closeConfirmModal();
+                if (typeof cb === 'function') cb();
+            });
+
+            document.getElementById('global-project-filter')?.addEventListener('change', () => {
+                renderActiveTab();
+            });
+
+            document.getElementById('auth-login-form')?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const email = document.getElementById('login-email').value.trim();
+                if (email) {
+                    currentUser = { email, mode: 'Signed In' };
+                    safeSetStorage(USER_KEY, JSON.stringify(currentUser));
+                    updateEnvironmentUI();
+                    const m = document.getElementById('auth-login-modal');
+                    m.classList.add('hidden');
+                    m.classList.remove('flex');
+                    showToast(`${email} ဖြင့် အကောင့်ဝင်ပြီးပါပြီ။`);
+                }
+            });
+
+            document.getElementById('import-file')?.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    try {
+                        const parsed = JSON.parse(String(ev.target.result || '{}'));
+                        if (parsed.appData) {
+                            Object.keys(appData).forEach((k) => {
+                                if (Array.isArray(parsed.appData[k])) appData[k] = parsed.appData[k];
+                            });
+                            saveData();
+                            renderActiveTab();
+                            showToast('Backup မှ စာရင်းများ ပြန်လည်ထည့်သွင်းပြီးပါပြီ။');
+                        }
+                    } catch (err) {
+                        showToast('ဖိုင်ဖတ်၍ မရပါ။', 'error');
+                    }
+                };
+                reader.readAsText(file);
+                e.target.value = '';
+            });
+
+            document.addEventListener('submit', (e) => {
+                const form = e.target;
+                if (!(form instanceof HTMLFormElement)) return;
+                if (form.id === 'auth-login-form') return;
+                e.preventDefault();
+
+                const fd = new FormData(form);
+                const id = String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6);
+
+                if (form.id === 'quick-cash-form' || form.id === 'cash-form') {
+                    appData.cash.unshift({
+                        id,
+                        date: String(fd.get('date') || new Date().toISOString().slice(0, 10)),
+                        project: String(fd.get('project') || ''),
+                        type: String(fd.get('type') || 'in'),
+                        amount: Number(fd.get('amount')) || 0,
+                        desc: String(fd.get('desc') || '')
+                    });
+                    saveData();
+                    renderActiveTab();
+                    showToast('ငွေသားစာရင်း ထည့်သွင်းပြီးပါပြီ။');
+                    return;
+                }
+
+                if (form.id === 'bank-form') {
+                    appData.bank.unshift({
+                        id,
+                        date: String(fd.get('date') || ''),
+                        project: String(fd.get('project') || ''),
+                        bankName: String(fd.get('bankName') || ''),
+                        type: String(fd.get('type') || 'in'),
+                        amount: Number(fd.get('amount')) || 0
+                    });
+                    saveData();
+                    renderActiveTab();
+                    showToast('ဘဏ်စာရင်း ထည့်သွင်းပြီးပါပြီ။');
+                    return;
+                }
+
+                if (form.id === 'material-form') {
+                    const qty = Number(fd.get('qty')) || 0;
+                    const rate = Number(fd.get('rate')) || 0;
+                    appData.material.unshift({
+                        id,
+                        date: String(fd.get('date') || ''),
+                        project: String(fd.get('project') || ''),
+                        itemName: String(fd.get('itemName') || ''),
+                        qty,
+                        rate,
+                        total: qty * rate
+                    });
+                    saveData();
+                    renderActiveTab();
+                    showToast('ပစ္စည်းစာရင်း ထည့်သွင်းပြီးပါပြီ။');
+                    return;
+                }
+
+                if (form.id === 'labor-form') {
+                    appData.labor.unshift({
+                        id,
+                        date: String(fd.get('date') || ''),
+                        project: String(fd.get('project') || ''),
+                        teamName: String(fd.get('teamName') || ''),
+                        workers: Number(fd.get('workers')) || 1,
+                        netAmount: Number(fd.get('netAmount')) || 0
+                    });
+                    saveData();
+                    renderActiveTab();
+                    showToast('လုပ်သားခစာရင်း ထည့်သွင်းပြီးပါပြီ။');
+                    return;
+                }
+
+                const simpleCat = form.getAttribute('data-simple-form');
+                if (simpleCat && Array.isArray(appData[simpleCat])) {
+                    appData[simpleCat].unshift({
+                        id,
+                        date: String(fd.get('date') || ''),
+                        project: String(fd.get('project') || ''),
+                        desc: String(fd.get('desc') || ''),
+                        amount: Number(fd.get('amount')) || 0
+                    });
+                    saveData();
+                    renderActiveTab();
+                    showToast('စာရင်းထည့်သွင်းပြီးပါပြီ။');
+                }
+            });
+        }
+
+        function initApp() {
+            const dateEl = document.getElementById('current-date-display');
+            if (dateEl) {
+                dateEl.textContent = 'ယနေ့ရက်စွဲ: ' + new Date().toLocaleDateString('my-MM', {
+                    year: 'numeric', month: 'long', day: 'numeric', weekday: 'long'
+                });
+            }
+            loadConfigAndData();
+            refreshProjectFilterOptions();
+            bindGlobalEvents();
+            renderActiveTab();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
